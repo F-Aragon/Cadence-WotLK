@@ -1,0 +1,141 @@
+Cadence reset module: spec for AI code generation
+
+Goal: write a separate WoW 3.3.5 (Interface 30300, Lua 5.1) addon that tells Cadence WHEN to reset all cooldown bars. Cadence decides WHAT is reset (eligible players, excluded spells). Reference module: Cadence_Whitemane (one .lua + one .toc).
+
+Rules (follow all)
+==================
+
+1. Folder name = .toc name = addon name, e.g. Cadence_MyModule/Cadence_MyModule.toc.
+2. .toc must contain ## Interface: 30300 and ## Dependencies: Cadence, then the file list.
+3. First lines of the Lua file: local Cad = CadenceAPI then if not Cad then return end.
+4. Register exactly one module with Cad:RegisterModule(def). def.id is unique, lowercase, no spaces.
+5. NEVER register game events at load time. Register them in def.onToggle(true), unregister in onToggle(false). The module must do nothing while its check box is off.
+6. To trigger a reset call Cad:RequestReset(sourceText, def.id). Pass the SAME id. Nothing else resets bars.
+7. The module only decides WHEN. Do not reset cooldowns yourself, do not touch Cad.cdExp, do not decide eligible players or spells.
+8. Filter the event first (prefix, sender, message) and return early. Do not do work in OnEvent/OnUpdate unless needed.
+9. Never hardcode spell or boss NAMES in logic (client language varies). Use IDs; show names with GetSpellInfo(id).
+10. UI text is English. Keep labels short.
+11. 3.3.5 limits: no SetShown, no C_Timer, no SetClipsChildren; format("%s", nil) errors (use tostring); use an OnUpdate with a time accumulator for delays.
+12. Only one reset source is active at a time (DBM, Comparison or one module). Cadence enforces it: ticking a module unticks the others. Do not implement this yourself.
+13. Do not call RequestReset repeatedly: Cadence ignores requests less than 2 s after the previous one.
+
+Minimal template
+================
+
+lua
+-- MyModule.lua
+local Cad = CadenceAPI
+if not Cad then return end
+
+local f = CreateFrame("Frame")
+f:SetScript("OnEvent", function(self, event, ...)
+  -- 1) check that this is the event you want, else return
+  Cad:Debug("src", "mymodule: saw %s", event)
+  Cad:RequestReset("mymodule: boss killed", "mymodule")
+end)
+
+Cad:RegisterModule({
+  id = "mymodule",
+  label = "My module",                     -- tree entry + check box in Reset rules
+  title = "My module: boss detection",     -- page title
+  description = "Resets the bars when ...",
+  default = false,                         -- initial state in profiles without a saved value
+  onToggle = function(on)
+    if on then f:RegisterEvent("SOME_EVENT") else f:UnregisterEvent("SOME_EVENT") end
+  end,
+})
+
+## Interface: 30300
+## Title: Cadence - MyModule
+## Notes: Module of Cadence: resets the bars when ...
+## Author: Name
+## Version: 0.1.0
+## Dependencies: Cadence
+
+MyModule.lua
+
+Cad:RegisterModule(def) fields
+==============================
+
+- id (string, required): Unique id; stored in the profile (resetMods[id]). A duplicate id is ignored.
+- label (string): Short name: left tree entry and check box in Cooldown reset > Reset rules > "Detect it with".
+- title (string): Page title (defaults to label).
+- description (string): Shown in the "What it does" box of the module page; wraps automatically.
+- default (bool): Initial on/off state.
+- onToggle(active) (function): Called when the module turns on/off: at registration, when its check box changes, when "Enable cooldown reset" changes, on profile change. May be called repeatedly with the same value (must be idempotent).
+- noReset ({ spellID, ... }): Optional. Spells the module never resets (see below).
+- shortLabel (string): Optional. Name used in the "added by ..." tag of the not-reset list.
+- build(s, y) (function): Optional. Own options on the module page. s.child is the parent frame, y the first free offset (negative, from the top). Call s:SetContentHeight(h) if you add content.
+
+The module page always goes to the "Cooldown reset" tree group. To put a page elsewhere (addon-defined), append { key, label, title, group, build } to Cad.cfgPages; group is one of "spells", "bars", "reset", "comms", "options" (anything else goes to General).
+
+Cad:RequestReset(source, modId)
+===============================
+
+- Ignored if "Enable cooldown reset" is off, if the module's check box is off, or if another request came less than 2 s ago.
+- Otherwise resets bars of eligible players (in the group, online, same zone in a raid), skipping the not-reset spell list and active golden (effect) bars.
+- source: free text shown in the debug output.
+
+noReset (spells the module never resets)
+========================================
+
+lua
+noReset = { 47883, 21169 },
+shortLabel = "My module",
+
+- Use the spell IDs Cadence uses (max-rank ID, see Data.lua).
+- When the module is ticked, the IDs are added to the list Reset rules > "Spells that are NOT reset", tagged "added by <shortLabel>". When it is unticked, the IDs it added are removed. Spells the user added by hand are never removed. The user may remove or re-add them (page of the module, "Spells it does not reset" check boxes, or the list itself).
+- The list applies to every reset source, not only this module.
+
+Own options (build)
+===================
+
+lua
+build = function(s, y)
+  local UI = Cad.UI
+  local st = Cad.cfgStack(s, y)            -- stack of framed boxes; height follows the content
+  local b = st:Box("My options")
+  b:Ctrl(UI.Check(b, "My option",
+    function() return Cad.db.myModuleOption end,
+    function(v) Cad.db.myModuleOption = v end), 14, 26)
+  b:Note("Short explanation that wraps to the width.", 14)
+  b:Done()
+end
+
+- UI style: framed boxes with a title (Cad.cfgBox(parent, y, height, title) or Cad.cfgStack), notes via box:Note(text, x) / Cad.cfgNote(box, text, x, y) (they wrap to the box width). Controls: UI.Check, UI.Slider, UI.Choice, UI.Button, UI.Text, UI.Place. Never create single-line texts without a width constraint: they overflow when the window is narrow.
+- Save settings in Cad.db (profile). Unknown profile keys are not exported or validated.
+
+Testing checklist
+=================
+
+1. Tick "Enable cooldown reset" and the module (Cooldown reset > Reset rules > "Detect it with").
+2. Turn on debug (Options > Tools), categories src and reset. [src] = what the module saw (Cad:Debug("src", fmt, ...)). [reset] = accepted or ignored, with the reason ("module is off", "cooldown reset is off", "another one X s ago").
+3. /cad test creates test bars. /cad cdreset resets everything, always (does not use modules).
+4. Enable /console scriptErrors 1 to see Lua errors.
+
+Common failures
+===============
+
+- CadenceAPI is nil: missing ## Dependencies: Cadence, or folder name differs from the .toc.
+- Nothing happens: module or "Enable cooldown reset" unticked, or another source is ticked.
+- Double reset ignored: by design (2 s window).
+- Events delivered by CHAT_MSG_ADDON: check the exact prefix and sender (a server may send the message to yourself).
+
+Translations (optional)
+=======================
+
+The configuration window of Cadence is translated (English, Spanish). Texts passed to the UI kit (labels, titles, notes) are looked up by their English text. A module that wants a Spanish version of its own texts registers them once, at load time:
+
+  Cad:AddLocale("es", { ["Spells it brings"] = "Hechizos que trae", ... })
+
+Keys are the exact English texts (label, title, description, noReset names are game names and are not translated). Missing keys show the English text. Use Cad.F("text {1}", value) for texts with values. Messages printed to the chat and debug output stay in English.
+
+Done when
+=========
+
+- [ ] .toc has Interface 30300 and Dependencies: Cadence.
+- [ ] Lua starts with the CadenceAPI guard.
+- [ ] Events are registered only inside onToggle(true).
+- [ ] RequestReset(source, id) uses the same id as RegisterModule.
+- [ ] Works with the module ticked and unticked, with and without "Enable cooldown reset".
+- [ ] noReset IDs (if used) are valid, with shortLabel.

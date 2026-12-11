@@ -1,0 +1,34 @@
+## Interface: 30300
+## Title: |cff3FC7EBCadence|r Cooldown Tracker
+## Notes: Tracks group cooldowns with simple bars [icon | progress bar with name]. Type /cad to open the settings.
+## Author: Chupanki
+## Version: 0.68.1
+## OptionalDeps: DBM-Core
+## SavedVariables: CadenceDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibSharedMedia-3.0\LibSharedMedia-3.0.lua
+Libs\LibTalentQuery-1.0\LibTalentQuery-1.0.lua
+Libs\LibGroupTalents-1.0\LibGroupTalents-1.0.lua
+
+Media.lua
+Data.lua
+Locales.lua
+Locales_es.lua
+Bars.lua
+Core.lua
+Reset.lua
+Profiles.lua
+Custom.lua
+UI.lua
+ConfigPages.lua
+About.lua
+Comms.lua
+Comms_Locales_es.lua
+External.lua
+Ext_Merfin.lua
+WeakAura_String.lua
+WeakAura_Export.lua
+Config.lua
+Setup.lua

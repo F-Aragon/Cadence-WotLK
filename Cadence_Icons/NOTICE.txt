@@ -1,0 +1,24 @@
+CADENCE COOLDOWN TRACKER - COPYRIGHT AND ATTRIBUTION NOTICE
+
+Copyright (C) 2026 Chupanki
+https://github.com/F-Aragon/Cadence-WotLK
+
+Cadence Cooldown Tracker (the folders Cadence, Cadence_Whitemane and Cadence_Icons) is free software, licensed under the GNU General Public License, version 3 (see LICENSE.txt).
+
+
+ADDITIONAL TERMS (GPL v3, section 7)
+
+As permitted by section 7 of the GPL v3, the following additional terms apply to this work and to any work based on it:
+
+1. Attribution (section 7b). Anyone who copies, modifies or redistributes this work, in whole or in part, must keep this copyright notice and must credit the original author in a visible place of the resulting work: in its README or description, and in the credits or "about" text of the addon if it has one. Suggested wording:
+
+   Based on Cadence Cooldown Tracker by Chupanki - https://github.com/F-Aragon/Cadence-WotLK
+
+2. No misrepresentation (section 7c). Modified versions must be marked as modified and must not be presented as the original or as made by the original author.
+
+These terms are the only ones added to the GPL v3. Everything else is the GPL v3 as published by the Free Software Foundation.
+
+
+THIRD-PARTY MATERIAL
+
+Libraries, fonts and other material that are not the author's own keep their own licenses. See THIRD_PARTY_NOTICES.txt.

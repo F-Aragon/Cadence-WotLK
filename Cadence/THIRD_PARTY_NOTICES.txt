@@ -1,0 +1,70 @@
+THIRD-PARTY MATERIAL INCLUDED WITH CADENCE
+
+The license of Cadence (GPL v3, see LICENSE.txt and NOTICE.txt) applies only to Cadence's own code. The following keep their own licenses.
+
+
+LIBRARIES (Cadence/Libs/)
+
+LibStub
+  License: Public Domain
+
+CallbackHandler-1.0
+  Part of Ace3 (Ace3 Development Team). The file has no license header; Ace3 is published under a limited BSD license ("X-License: Limited BSD" in Ace3.toc).
+  It is included here only as part of Cadence, not as a stand-alone version. The Ace3 license text follows.
+
+    Copyright (c) 2007, Ace3 Development Team 
+    
+    All rights reserved.
+    
+    Redistribution and use in source and binary forms, with or without 
+    modification, are permitted provided that the following conditions are met:
+    
+        * Redistributions of source code must retain the above copyright notice, 
+          this list of conditions and the following disclaimer.
+        * Redistributions in binary form must reproduce the above copyright notice, 
+          this list of conditions and the following disclaimer in the documentation 
+          and/or other materials provided with the distribution.
+        * Redistribution of a stand alone version is strictly prohibited without 
+          prior written authorization from the Lead of the Ace3 Development Team. 
+        * Neither the name of the Ace3 Development Team nor the names of its contributors 
+          may be used to endorse or promote products derived from this software without 
+          specific prior written permission.
+    
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+    "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+    LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+    A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+    CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+    EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+    PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+    PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+    LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+LibSharedMedia-3.0
+  Author: Elkano
+  License: LGPL v2.1
+
+LibTalentQuery-1.0
+  Author: Rich Martel
+  License: LGPL v2.1
+
+LibGroupTalents-1.0
+  Author: Zek
+  License: GPL v3
+
+
+FONT (Cadence/Media/Fonts/)
+
+Cadence-Condensed-SemiBold.ttf is a modified version of Inter (Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/inter), renamed "Cadence Condensed". It is licensed under the SIL Open Font License 1.1. The full text is in Cadence/Media/Fonts/LICENSE-CadenceCondensed.txt and must stay with the font.
+
+
+LINK ICONS (Cadence/Media/Textures/CadenceGithub.tga and CadenceDiscord.tga)
+
+The GitHub icon is the Octicons "mark-github" shape (Octicons, Copyright (c) GitHub, Inc., MIT license), recolored. The Discord icon is the Discord logo silhouette, recolored. Both are only used as link icons in the About window; the GitHub and Discord names and logos belong to their owners.
+
+
+TEXTURES
+
+The other textures in Cadence/Media/Textures/ were made for Cadence and are covered by the same license as the code.
