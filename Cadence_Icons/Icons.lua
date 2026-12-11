@@ -20,7 +20,7 @@ Cad.Icons = M
 ---------------------------------------------------------------------
 local DEFAULTS = {
   on = true, locked = true,
-  mode = "FREE",          -- FREE: our own place | ANCHOR: one row beside the frame of each player
+  mode = "ANCHOR",         -- FREE: our own place | ANCHOR: one row beside the frame of each player
   frames = "AUTO",        -- AUTO | BLIZZARD | ELVUI (which group frames the rows are anchored to)
   side = "RIGHT",         -- RIGHT | LEFT | TOP | BOTTOM of the frame of the player
   offX = 4, offY = 0,

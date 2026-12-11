@@ -16,6 +16,8 @@ Many customization options: multiple zones, each with its own spells to track, c
 - **Communication** with Cadence, Method Raid Tools and BLT Raid Cooldowns users.
 - **Profiles** with export / import. English and Spanish.
 
+<p align="center"><img src="docs/bars.png" alt="Bars with the effect bar running"></p>
+
 ## Modules
 
 | Folder | What it is |
