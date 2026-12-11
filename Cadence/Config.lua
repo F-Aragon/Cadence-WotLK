@@ -494,9 +494,11 @@ local function BuildTable(s, mode, store)
   end
   holder:HookScript("OnSizeChanged", LayoutTop)
   -- the header strip is as wide as the list and shows the same horizontal part of it
+  local Cull   -- defined below (the rows near the visible part of the list)
   s.afterUpdate = function()
     head:SetWidth(math.max(s.child:GetWidth() or 10, 10))
     hsf:SetHorizontalScroll(s.sf:GetHorizontalScroll() or 0)
+    if Cull then Cull() end
   end
 
   -- "All cooldowns" row
@@ -535,6 +537,40 @@ local function BuildTable(s, mode, store)
     end)
   end
 
+  -- highlight of the row under the mouse: ONE driver for the whole table, 20 times a second
+  -- (a per-row OnUpdate ran for every open row on every frame and dropped the fps with "Expand all")
+  local hoverRows, hoverNext = {}, 0
+  c:SetScript("OnUpdate", function(_, elapsed)
+    hoverNext = hoverNext - elapsed
+    if hoverNext > 0 then return end
+    hoverNext = 0.05
+    local over = MouseIsOver(s.sf)
+    for i = 1, #hoverRows do
+      local sr = hoverRows[i]
+      if over and sr.frame:IsShown() and MouseIsOver(sr.frame) then sr.bg:Show() else sr.bg:Hide() end
+    end
+  end)
+
+  -- only the rows near the visible part of the list stay shown: dragging the scroll bar with ~150 open rows
+  -- (each with its check boxes) was slow. sr.want = the row is open; sr.y = its place in the list
+  Cull = function()
+    local top = s.sf:GetVerticalScroll() or 0
+    local h = math.max(s.sf:GetHeight() or 0, 400)
+    for i = 1, #hoverRows do
+      local sr = hoverRows[i]
+      local vis = false
+      if sr.want then
+        local yy = -(sr.y or 0)
+        vis = (yy + 22 >= top - 80) and (yy <= top + h + 80)
+      end
+      if vis ~= sr.vis then
+        sr.vis = vis
+        if vis then sr.frame:Show() else sr.frame:Hide() end
+      end
+    end
+  end
+  s.onScroll = Cull
+
   -- one row per spell, created once and reused
   local function GetSpellRow(sp)
     local sr = spellRows[sp.id]
@@ -547,9 +583,6 @@ local function BuildTable(s, mode, store)
       bg:SetTexture(UI.FLAT)
       bg:SetVertexColor(1, 1, 1, 0.08)
       bg:Hide()
-      row:SetScript("OnUpdate", function(self)
-        if MouseIsOver(self) then bg:Show() else bg:Hide() end
-      end)
       local icon = row:CreateTexture(nil, "ARTWORK")
       icon:SetWidth(18)
       icon:SetHeight(18)
@@ -591,6 +624,7 @@ local function BuildTable(s, mode, store)
       end)
       tb:Hide()
       sr = { frame = row, icon = icon, text = fs, cell = cell, bg = bg, tb = tb }
+      hoverRows[#hoverRows + 1] = sr
       spellRows[sp.id] = sr
     end
     local spellName, _, tex = GetSpellInfo(sp.id)
@@ -634,7 +668,7 @@ local function BuildTable(s, mode, store)
       end
     end
     for id, sr in pairs(spellRows) do
-      if not current[id] then sr.frame:Hide() end
+      if not current[id] then sr.want = false; sr.vis = false; sr.frame:Hide() end
     end
   end
 
@@ -706,7 +740,7 @@ local function BuildTable(s, mode, store)
       end
       if searching and #list == 0 then
         g.header:Hide()
-        for _, sr in ipairs(g.srs or {}) do sr.frame:Hide() end
+        for _, sr in ipairs(g.srs or {}) do sr.want = false end
       else
         shown = shown + 1
         Put(g.header, y)
@@ -718,12 +752,12 @@ local function BuildTable(s, mode, store)
           keep[sr] = true
           if open then
             Put(sr.frame, y)
-            sr.frame:Show()
+            sr.want, sr.y = true, y
             y = y - 22
           end
         end
         for _, sr in ipairs(g.srs or {}) do
-          if not (open and keep[sr]) then sr.frame:Hide() end
+          if not (open and keep[sr]) then sr.want = false end
         end
         y = y - 2
       end
@@ -737,6 +771,7 @@ local function BuildTable(s, mode, store)
       noMatch:Hide()
     end
     s:SetContentHeight(-y + 10)
+    Cull()
   end
 
   UI.OnRefresh(function()

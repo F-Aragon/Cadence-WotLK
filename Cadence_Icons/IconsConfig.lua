@@ -178,7 +178,7 @@ Page("iconsDisplay", "Icon display", "Icons: display", function(s)
   r = Pair(b); SliderCell(r, 1, "Icon width", "width", 12, 80, 1); SliderCell(r, 2, "Icon height", "height", 12, 80, 1)
   r = Pair(b); SliderCell(r, 1, "Icon zoom (%)", "zoom", 0, 50, 1)
   r = Pair(b, 24); CheckCell(r, 1, "Show the remaining time", "showTime"); CheckCell(r, 2, "Hide the icons that are ready", "hideReady", true)
-  r = Pair(b, 24); CheckCell(r, 1, "Spell tooltip when pointing at it", "tooltip", true); CheckCell(r, 2, "Click actions (the ones of Cadence)", "clicks", true)
+  r = Pair(b, 24); CheckCell(r, 1, "Spell tooltip on mouseover", "tooltip", true); CheckCell(r, 2, "Click actions (Same as in bars)", "clicks", true)
   b:Note("The tooltip and the clicks need the icon to catch the mouse: turn both off if the icons sit over something you click. The clicks do what you set in Cadence > Bars > Click actions (whisper the player, say in raid); Ctrl + Alt + click locks / unlocks the position.", 14)
   b:Done()
 

@@ -29,7 +29,7 @@ local DEFAULTS = {
   stack = "DOWN",         -- DOWN | UP: vertical direction
   width = 35, height = 35, spacing = 2, scale = 100,   -- scale in percent
   maxPerLine = 0,         -- icons in a line before the next line starts (0 = no limit)
-  hideReady = false, showTime = true, tooltip = true, clicks = true,
+  hideReady = false, showTime = true, tooltip = false, clicks = true,
   zoom = 5,               -- % of zoom on the spell texture (0 = the whole icon minus its border)
   effect = "OVERLAY",         -- what shows the effect (buff / window) while it lasts: OFF | BAR (below the icon) | OVERLAY (over the icon)
   effColor = "FFD100", effAlpha = 60,

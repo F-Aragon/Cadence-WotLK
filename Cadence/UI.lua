@@ -512,7 +512,10 @@ function UI.Scroll(holder)
     if s.afterUpdate then s.afterUpdate() end   -- e.g. a fixed header that follows the horizontal scroll
   end
 
-  bar:SetScript("OnValueChanged", function(self, v) sf:SetVerticalScroll(v) end)
+  bar:SetScript("OnValueChanged", function(self, v)
+    sf:SetVerticalScroll(v)
+    if s.onScroll then s.onScroll() end   -- e.g. a long list that only keeps the visible rows shown
+  end)
   sf:EnableMouseWheel(true)
   sf:SetScript("OnMouseWheel", function(self, delta) bar:SetValue(bar:GetValue() - delta * 40) end)
   sf:SetScript("OnSizeChanged", function() Update() end)

@@ -2,7 +2,7 @@
 ## Title: |cff3FC7EBCadence|r Icons
 ## Notes: Module of Cadence: shows the group cooldowns as icons (free or anchored to the Blizzard / ElvUI group frames). Reads the data of Cadence directly.
 ## Author: Chupanki
-## Version: 0.14.4
+## Version: 0.14.6
 ## Dependencies: Cadence
 
 Icons.lua
