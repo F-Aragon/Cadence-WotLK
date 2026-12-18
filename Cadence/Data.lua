@@ -437,7 +437,7 @@ local function ApplyModuleChanges()
       for id, ch in pairs(mc.changes) do
         local s = Cad.isBase[id] and Cad.spells[id]
         if s and not (Cad.db and Cad.db.chgOff and Cad.db.chgOff[mc.module .. ":" .. id]) then
-          s.changedBy = mc.module     -- the spell lists mark it
+          s.changedBy = mc.module     -- the spell lists mark it as [edited]
           if ch.dur then s.dur = ch.dur end
           if ch.buff then Cad.BUFF_DUR[id] = ch.buff end
           if ch.minus then s.minus = ch.minus end

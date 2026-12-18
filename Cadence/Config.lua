@@ -635,6 +635,7 @@ local function BuildTable(s, mode, store)
     if sp.faction and spellName then text = text .. " (" .. L(sp.faction) .. ")" end
     if sp.custom then text = text .. "  |cff33ccff" .. L("[extra]") .. "|r" end
     if sp.module then text = text .. "  |cff66dd88" .. (type(sp.module) == "string" and ("[" .. sp.module .. "]") or L("[module]")) .. "|r" end
+    if sp.changedBy then text = text .. "  |cffffd100" .. F("[{1}: edited]", (sp.changedBy:gsub("^%l", string.upper))) .. "|r" end
     if sp.edited then text = text .. "  |cffffd100" .. L("[edited]") .. "|r" end
     sr.text:SetText(text)
     local conditioned = sp.talents and #sp.talents > 0
