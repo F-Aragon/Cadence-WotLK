@@ -116,6 +116,23 @@ end
 ---------------------------------------------------------------------
 -- Helpers
 ---------------------------------------------------------------------
+-- Spell tooltip of the client over an icon. One small frame per icon, made once with the row; it only works
+-- on OnEnter / OnLeave (no OnUpdate). Set hit.spellID (nil = no tooltip).
+function UI.IconTip(row, icon)
+  local hit = CreateFrame("Frame", nil, row)
+  hit:SetAllPoints(icon)
+  hit:EnableMouse(true)
+  hit:SetScript("OnEnter", function(self)
+    local id = self.spellID
+    if not (id and GetSpellInfo(id)) then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetHyperlink("spell:" .. id)
+    GameTooltip:Show()
+  end)
+  hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return hit
+end
+
 function UI.FormatDur(d)
   d = floor((d or 0) + 0.5)
   if d >= 60 then return format("%d:%02d", floor(d / 60), d % 60) end

@@ -825,6 +825,7 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
     row.icon:SetHeight(20)
     row.icon:SetPoint("LEFT", row, "LEFT", 4, 0)
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    row.tip = UI.IconTip(row, row.icon)
 
     row.text = Text(row, "", "GameFontHighlightSmall")
     row.text:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
@@ -859,6 +860,7 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
       local cd = Cad.db.customs[id]
       local row = GetListRow(i)
       row.id = id
+      row.tip.spellID = id
       local _, _, tex = GetSpellInfo(id)
       row.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
       local extra = ""
@@ -1104,8 +1106,8 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
 
   ---------------- tab 3: cooldowns brought by modules (switch each on / off)
   local mp = tabs.NewPanel(120)
-  UI.Section(mp, "Modules cooldowns", 10, -10)
-  local mEmpty = Text(mp, "No module brings cooldowns. (Example: Cadence_Whitemane adds Time Warp.)", "GameFontHighlightSmall", C.dim)
+  UI.Section(mp, "Modules cooldowns and changes", 10, -10)
+  local mEmpty = Text(mp, "No module brings cooldowns or spell changes (a module that does adds them here, to switch each one on or off).", "GameFontHighlightSmall", C.dim)
   Place(mEmpty, mp, 10, -40)
   local mRows = {}
   local function ModuleRow(i)
@@ -1116,13 +1118,17 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
     row:SetPoint("TOPLEFT", mp, "TOPLEFT", 10, -(40 + (i - 1) * 28))
     row:SetPoint("TOPRIGHT", mp, "TOPRIGHT", -10, -(40 + (i - 1) * 28))
     UI.Flat(row, C.panel, C.border)
-    row.check = UI.CheckBox(row, 16, function(v) if row.id then Cad:SetModuleSpell(row.id, v); UI.RefreshAll() end end)
+    row.check = UI.CheckBox(row, 16, function(v)
+      if row.chg then Cad:SetModuleChange(row.chg, v); UI.RefreshAll()
+      elseif row.id then Cad:SetModuleSpell(row.id, v); UI.RefreshAll() end
+    end)
     row.check:SetPoint("LEFT", row, "LEFT", 6, 0)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetWidth(20)
     row.icon:SetHeight(20)
     row.icon:SetPoint("LEFT", row.check, "RIGHT", 8, 0)
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    row.tip = UI.IconTip(row, row.icon)
     row.text = Text(row, "", "GameFontHighlightSmall")
     row.text:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
     row.text:SetWidth(440)
@@ -1146,7 +1152,9 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
     for i, id in ipairs(ids) do
       local m = Cad.moduleSpells[id]
       local row = ModuleRow(i)
+      row.chg = nil
       row.id = id
+      row.tip.spellID = id
       local name, _, tex = GetSpellInfo(id)
       row.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
       row.text:SetText(format("%s  |cff999999%s - %s - %s|r", name or m.name or F("Spell {1}", id),
@@ -1154,9 +1162,48 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
       row.check:SetChecked(Cad:ModuleSpellOn(id))
       row:Show()
     end
-    for i = #ids + 1, #mRows do mRows[i]:Hide() end
-    if #ids == 0 then mEmpty:Show() else mEmpty:Hide() end
-    tabs.SetHeight(mp, 50 + #ids * 28 + 20)
+    -- changes a module brings for spells that already exist (cooldown / effect / talent reductions)
+    local nRows = #ids
+    local function Describe(ch)
+      local parts = {}
+      if ch.dur then parts[#parts + 1] = F("cooldown {1}", UI.FormatDur(ch.dur)) end
+      if ch.buff then parts[#parts + 1] = F("effect {1}", UI.FormatDur(ch.buff)) end
+      for _, m in ipairs(ch.minus or {}) do
+        local v = m.sec or m.pct
+        local txt = {}
+        if type(v) == "table" then
+          local sum = 0
+          for j = 1, #v do sum = sum + v[j]; txt[#txt + 1] = tostring(sum) end
+        else
+          txt[1] = tostring(v)
+        end
+        parts[#parts + 1] = F("talent {1}: -{2}{3}", GetSpellInfo(m.talent) or tostring(m.talent), table.concat(txt, "/"), m.pct and "%" or " s")
+      end
+      return table.concat(parts, ", ")
+    end
+    for _, mc in ipairs(Cad.moduleChanges) do
+      local cids = {}
+      for id in pairs(mc.changes) do cids[#cids + 1] = id end
+      table.sort(cids)
+      local def
+      for _, d in ipairs(Cad.resetModules) do if d.id == mc.module then def = d end end
+      for _, id in ipairs(cids) do
+        nRows = nRows + 1
+        local row = ModuleRow(nRows)
+        row.id = nil
+        row.chg = mc.module .. ":" .. id
+        row.tip.spellID = id
+        local name, _, tex = GetSpellInfo(id)
+        row.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
+        row.text:SetText(format("%s  |cff999999%s - %s%s|r", name or F("Spell {1}", id), Describe(mc.changes[id]),
+          (def and def.label) or mc.module, Cad:ModOpt(mc.module, mc.default) and "" or " - " .. L("module off")))
+        row.check:SetChecked(Cad:ModuleChangeOn(row.chg))
+        row:Show()
+      end
+    end
+    for i = nRows + 1, #mRows do mRows[i]:Hide() end
+    if nRows == 0 then mEmpty:Show() else mEmpty:Hide() end
+    tabs.SetHeight(mp, 50 + nRows * 28 + 20)
   end)
 
   tabs.Show(1)

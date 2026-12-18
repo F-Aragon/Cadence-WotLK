@@ -588,6 +588,7 @@ local function BuildTable(s, mode, store)
       icon:SetHeight(18)
       icon:SetPoint("LEFT", row, "LEFT", 28, 0)
       icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+      local ib = UI.IconTip(row, icon)
       local fs = Text(row, "")
       fs:SetPoint("LEFT", icon, "RIGHT", 8, 0)
       local cell = NewRow(row, { sp.id }, sp.class)
@@ -623,12 +624,13 @@ local function BuildTable(s, mode, store)
         GameTooltip:Hide()
       end)
       tb:Hide()
-      sr = { frame = row, icon = icon, text = fs, cell = cell, bg = bg, tb = tb }
+      sr = { frame = row, icon = icon, text = fs, cell = cell, bg = bg, tb = tb, ib = ib }
       hoverRows[#hoverRows + 1] = sr
       spellRows[sp.id] = sr
     end
     local spellName, _, tex = GetSpellInfo(sp.id)
     sr.icon:SetTexture(tex or "Interface\\Icons\\INV_Misc_QuestionMark")
+    sr.ib.spellID = sp.id
     local text = sp.label and L(sp.label) or spellName or sp.name or F("Spell {1}", sp.id)
     if sp.faction and spellName then text = text .. " (" .. L(sp.faction) .. ")" end
     if sp.custom then text = text .. "  |cff33ccff" .. L("[extra]") .. "|r" end

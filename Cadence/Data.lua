@@ -424,14 +424,41 @@ Cad.BUFF_DUR = {
 Cad.BASE_BUFF_DUR = {}
 for id, v in pairs(Cad.BUFF_DUR) do Cad.BASE_BUFF_DUR[id] = v end
 
+-- Changes a module brings for spells that already exist (rules of its server):
+-- { module = id, default = bool, changes = { [spellID] = { dur, buff, minus } } }.
+--   dur   = new base cooldown (seconds); the talent reductions still apply on top of it
+--   buff  = new duration of the effect (seconds)
+--   minus = new list of talent reductions ({ { talent = ID, sec = n | {..} | pct = n | {..} }, ... }); replaces the one of the spell
+-- They replace the base values while the module is ticked and the change itself is ticked; what the user edits goes on top.
+Cad.moduleChanges = {}
+local function ApplyModuleChanges()
+  for _, mc in ipairs(Cad.moduleChanges) do
+    if Cad.ModOpt and Cad:ModOpt(mc.module, mc.default) then
+      for id, ch in pairs(mc.changes) do
+        local s = Cad.isBase[id] and Cad.spells[id]
+        if s and not (Cad.db and Cad.db.chgOff and Cad.db.chgOff[mc.module .. ":" .. id]) then
+          s.changedBy = mc.module     -- the spell lists mark it
+          if ch.dur then s.dur = ch.dur end
+          if ch.buff then Cad.BUFF_DUR[id] = ch.buff end
+          if ch.minus then s.minus = ch.minus end
+        end
+      end
+    end
+  end
+end
+
 function Cad:ApplyOverrides()
   local ov = (Cad.db and Cad.db.overrides) or {}
   for i = 1, Cad.baseCount do
     local s = list[i]
+    if s.baseMinus == nil then s.baseMinus = s.minus or false end
+    s.minus = s.baseMinus or nil
+    s.changedBy = nil
     s.dur, s.fixedDur, s.edited = s.baseDur, nil, nil
     s.talents, s.userTalents = s.baseTalents, nil
     Cad.BUFF_DUR[s.id] = Cad.BASE_BUFF_DUR[s.id]
   end
+  ApplyModuleChanges()
   for id, o in pairs(ov) do
     local s = Cad.isBase[id] and Cad.spells[id]
     if s then

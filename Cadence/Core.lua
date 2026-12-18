@@ -438,6 +438,18 @@ function Cad:ModuleSpellOn(id)
   return not (self.db and self.db.modOff and self.db.modOff[id])
 end
 
+-- Switch a spell change of a module on / off (key = "<module>:<spellID>")
+function Cad:SetModuleChange(key, on)
+  if not self.db then return end
+  self.db.chgOff = self.db.chgOff or {}
+  self.db.chgOff[key] = (not on) or nil
+  self:ApplyOverrides()
+  self:SyncRoster()
+end
+function Cad:ModuleChangeOn(key)
+  return not (self.db and self.db.chgOff and self.db.chgOff[key])
+end
+
 function Cad:SyncRoster()
   if not self.db then return end
   wipe(roleCache)

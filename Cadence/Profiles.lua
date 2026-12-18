@@ -210,6 +210,10 @@ local function CompleteProfile(p)
   if type(p.modOff) ~= "table" then p.modOff = {} end
   for id, v in pairs(p.modOff) do if type(id) ~= "number" or v ~= true then p.modOff[id] = nil end end
 
+  -- module spell changes switched off by the user: ["<module>:<spellID>"] = true
+  if type(p.chgOff) ~= "table" then p.chgOff = {} end
+  for k, v in pairs(p.chgOff) do if type(k) ~= "string" or v ~= true then p.chgOff[k] = nil end end
+
   -- custom cooldowns
   if type(p.customs) ~= "table" then p.customs = {} end
   for id, c in pairs(p.customs) do
@@ -477,7 +481,7 @@ end
 ---------------------------------------------------------------------
 local XPREFIX = "CAD2:"
 local TRACK_KEYS = { "hideBuff" }
-local MODOFF_KEYS = { "modOff" }
+local MODOFF_KEYS = { "modOff", "chgOff" }
 local PLAYER_KEYS = { "offlineDelay", "dimRange" }
 local ROLE_KEYS = { "roles", "showUnknownRole" }
 local RESET_KEYS = { "resetEnabled", "resetDBM", "resetCompare", "resetMods", "resetExcl" }

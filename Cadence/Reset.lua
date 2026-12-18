@@ -16,6 +16,7 @@ local L, F = Cad.L, Cad.F
 ---------------------------------------------------------------------
 -- Modules
 --   def = { id, label, title, description, default (bool),
+--           changes = { [spellID] = { dur, buff, minus } } optional: new values for spells that exist (while the module is ticked),
 --           onToggle(active) optional: called when the module turns on / off (register / unregister its events),
 --           build(s, y)     optional: extra widgets of the module page (s.child, returns the next free y) }
 ---------------------------------------------------------------------
@@ -75,6 +76,15 @@ function Cad:UpdateModules()
       end
     end
   end
+  -- spell changes of a module follow its check box only (not the reset switch)
+  for _, mc in ipairs(self.moduleChanges) do
+    local on = self:ModOpt(mc.module, mc.default) and true or false
+    if self.changesState[mc.module] ~= on then
+      self.changesState[mc.module] = on
+      self:ApplyOverrides()
+      if self.SyncRoster and self.db then self:SyncRoster() end
+    end
+  end
   for _, def in ipairs(self.resetModules) do
     local on = (self.db and self.db.resetEnabled and self:ModOpt(def.id, def.default)) and true or false
     if modState[def.id] ~= on then
@@ -89,6 +99,13 @@ function Cad:RegisterModule(def)
   if type(def) ~= "table" or not def.id or modById[def.id] then return end
   modById[def.id] = def
   self.resetModules[#self.resetModules + 1] = def
+  -- def.changes: new values for spells that already exist (see Cad.moduleChanges in Data.lua)
+  if type(def.changes) == "table" then
+    self.moduleChanges[#self.moduleChanges + 1] = { module = def.id, default = def.default, changes = def.changes }
+    self.changesState = self.changesState or {}
+    self.changesState[def.id] = self:ModOpt(def.id, def.default) and true or false
+    self:ApplyOverrides()
+  end
   self:UpdateModules()
   -- its own page in the left tree
   self.cfgPages[#self.cfgPages + 1] = {
