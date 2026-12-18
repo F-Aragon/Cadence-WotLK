@@ -19,9 +19,14 @@ Cad:RegisterModule({
     if on then f:RegisterEvent("CHAT_MSG_ADDON") else f:UnregisterEvent("CHAT_MSG_ADDON") end
   end,
   label = "Whitemane",
-  title = "Whitemane: server reset message",
-  description = "Resets the bars when the server announces a boss kill or a wipe.",
+  title = "Whitemane: server reset message and spell changes",
+  description = "Resets the bars when the server announces a boss kill or a wipe, and uses the cooldowns of this server.",
   default = false,
+  -- spell changes of the server, only while this module is ticked (each one can be switched off in Custom cooldowns > Modules cooldowns)
+  changes = {
+    -- Divine Hymn: 8:00 -> 6:40 / 5:20 / 4:00 with the talent (rank 1 / 2 / 3)
+    [64843] = { minus = { { talent = 47558, sec = { 80, 80, 80 } } } },
+  },
   -- the server keeps these two on cooldown after a boss kill / wipe: Soulstone Resurrection and Reincarnation
   shortLabel = "Whitemane",
   noReset = { 47883, 21169 },

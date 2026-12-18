@@ -2,7 +2,7 @@
 ## Title: |cff3FC7EBCadence|r Whitemane
 ## Notes: Module of Cadence: resets the bars when the server announces the reset of the cooldowns (WME_CDOWN_RESET).
 ## Author: Chupanki
-## Version: 0.2.4
+## Version: 0.3.0
 ## Dependencies: Cadence
 
 Whitemane.lua
