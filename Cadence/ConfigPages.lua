@@ -911,6 +911,7 @@ AddPage("custom", "Custom cooldowns", "Custom cooldowns", function(s)
   local function LabelOf(sp)
     local name = sp.label and L(sp.label) or GetSpellInfo(sp.id) or sp.name or F("Spell {1}", sp.id)
     if sp.custom then name = name .. "  " .. L("[extra]") end
+    if sp.changedBy then name = name .. "  " .. F("[{1}: edited]", (sp.changedBy:gsub("^%l", string.upper))) end
     if sp.edited then name = name .. "  " .. L("[edited]") end
     return name
   end

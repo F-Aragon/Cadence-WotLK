@@ -136,6 +136,7 @@ Cad:AddLocale("es", {
   ["No active zones: enable one with the arrow button of its zone in the tree."] = "No hay zonas activas: activa una con el botón de flecha de su zona en el árbol.",
   ["[extra]"] = "[extra]",
   ["[edited]"] = "[editado]",
+  ["[{1}: edited]"] = "[{1}: editado]",
   ["[module]"] = "[módulo]",
   ["Zone"] = "Zona",
   ["Name"] = "Nombre",
