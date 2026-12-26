@@ -324,6 +324,7 @@ end
 ---------------------------------------------------------------------
 local cands = {}
 local candSig = ""
+local vehRecheck   -- seconds until the vehicle state of the group is read again (the client updates it a moment after the event)
 
 local function InGroup()
   return (GetNumRaidMembers() + GetNumPartyMembers()) > 0
@@ -367,7 +368,7 @@ BuildCandidates0 = function()
   for _, name in ipairs(names) do
     local r = Cad.roster[name]
     local st = Cad.unitState[name]
-    if not (st and st.hidden) then
+    if not (st and st.hidden) and not (UnitInVehicle and r.unit and UnitInVehicle(r.unit)) then
       local rk = RoleKey(r)
       for _, s in ipairs(Cad.classSpells[r.class] or {}) do
         local id = s.id
@@ -1012,6 +1013,10 @@ end
 
 local function Tick(_, elapsed)
   acc = acc + elapsed
+  if vehRecheck then
+    vehRecheck = vehRecheck - elapsed
+    if vehRecheck <= 0 then vehRecheck = nil; dirtyBuild = true; dirtyLayout = true end
+  end
   if acc >= HOUSE then
     local dt = acc
     acc = 0
@@ -1095,6 +1100,8 @@ end
 f:RegisterEvent("RAID_ROSTER_UPDATE")
 f:RegisterEvent("PARTY_MEMBERS_CHANGED")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
+f:RegisterEvent("UNIT_ENTERED_VEHICLE")
+f:RegisterEvent("UNIT_EXITED_VEHICLE")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(_, event, name)
   if event == "ADDON_LOADED" then
@@ -1103,6 +1110,11 @@ f:SetScript("OnEvent", function(_, event, name)
     Attach()
     lastSuppressed = nil
     ApplyPos()
+  end
+  if event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE" then
+    -- only the players of the group matter (not every vehicle of the world)
+    if not (name and (UnitIsUnit(name, "player") or UnitInParty(name) or UnitInRaid(name))) then return end
+    vehRecheck = 0.5
   end
   M.Dirty(true)
 end)
