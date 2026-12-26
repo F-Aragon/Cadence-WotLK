@@ -90,15 +90,18 @@ end, "spells")
 ---------------------------------------------------------------------
 AddPage("players", "Players", "Bars: players", function(s)
   local c = s.child
-  local b = Cad.cfgBox(c, -10, 108, "Players")
+  local b = Cad.cfgBox(c, -10, 136, "Players")
   Cad.cfgCol(UI.Slider(b, "Hide offline after (sec)",
     function() return Cad.db.offlineDelay end,
     function(v) Cad.db.offlineDelay = v end, 0, 60, 5, 200), b, 1, 2, -34, true)
   Cad.cfgCol(UI.Check(b, "Dim players out of range",
     function() return Cad.db.dimRange end,
     function(v) Cad.db.dimRange = v; Cad:RefreshPlayerBars() end), b, 2, 2, -38)
-  Cad.cfgNote(b, "An offline player keeps the bars for that time (0 = they disappear at once). With the box ticked, a player out of range is shown dimmed.", 14, -76)
-  s:SetContentHeight(140)
+  Cad.cfgCol(UI.Check(b, "Hide the bars when I'm alone",
+    function() return Cad.db.hideAlone end,
+    function(v) Cad.db.hideAlone = v; Cad:SyncRoster() end), b, 1, 2, -72)
+  Cad.cfgNote(b, "An offline player keeps the bars for that time (0 = they disappear at once). With the box ticked, a player out of range is shown dimmed.", 14, -104)
+  s:SetContentHeight(168)
 end, "bars")
 
 -- Language drop-down (Options > Window and Quick setup). The new language is used after reloading the interface.

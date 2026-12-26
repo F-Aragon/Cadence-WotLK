@@ -16,6 +16,7 @@ local GROUP_MASK = 0x00000001 + 0x00000002 + 0x00000004   -- mine + party + raid
 Cad.globalDefaults = {
   offlineDelay = 0,     -- seconds a player must be offline before the bars disappear (0 = at once)
   dimRange = false,     -- dim players that are out of range
+  hideAlone = false,    -- no bars while you are not in a group (fake players of the test modes still show)
   effectBar = true,     -- show the effect bar (the one that shows how long an effect lasts); off = no effect bar anywhere
   showTarget = true,    -- while a cooldown runs, the bar also shows who the spell was cast on ("Name > Target"), even without the effect bar
   hideBuff = {},        -- [spellID] = true: do not show the effect bar of that cooldown (all zones)
@@ -348,7 +349,10 @@ end
 -- (Cad.barsSuppressed: function returning true; it must call Cad:SyncRoster() whenever its answer changes).
 function Cad:ZoneDraws(zi)
   local z = self.db.zones[zi]
-  return z and z.enabled and not (self.barsSuppressed and self.barsSuppressed())
+  if not (z and z.enabled) then return false end
+  if self.barsSuppressed and self.barsSuppressed() then return false end
+  if self.db.hideAlone and (GetNumRaidMembers() + GetNumPartyMembers()) == 0 and not next(self.testNames) then return false end
+  return true
 end
 
 -- Puts (or refreshes) the bar of one player's spell in every zone that tracks it and lets that role through

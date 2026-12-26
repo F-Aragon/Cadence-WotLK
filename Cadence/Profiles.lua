@@ -468,7 +468,7 @@ end
 ---------------------------------------------------------------------
 -- Export / import by parts.
 -- A "pack" is what travels in the text (prefix CAD2:); every part is optional (they follow the config tree):
---   tracking = { hideBuff }   modoff = { modOff }   roles = { roles, showUnknownRole }   players = { offlineDelay, dimRange }
+--   tracking = { hideBuff }   modoff = { modOff }   roles = { roles, showUnknownRole }   players = { offlineDelay, dimRange, hideAlone }
 --   reset = { resetEnabled, resetDBM, resetCompare, resetMods, resetExcl }
 --   mods = { [moduleId] = { _label, _labels = { [part] = label }, [part] = data } }   (parts of the modules: Comms, Icons ...)
 --   clicks = { clickWhisper, clickRaid, msgWhisper, msgRaid }
@@ -482,7 +482,7 @@ end
 local XPREFIX = "CAD2:"
 local TRACK_KEYS = { "hideBuff" }
 local MODOFF_KEYS = { "modOff", "chgOff" }
-local PLAYER_KEYS = { "offlineDelay", "dimRange" }
+local PLAYER_KEYS = { "offlineDelay", "dimRange", "hideAlone" }
 local ROLE_KEYS = { "roles", "showUnknownRole" }
 local RESET_KEYS = { "resetEnabled", "resetDBM", "resetCompare", "resetMods", "resetExcl" }
 local CLICK_KEYS = { "clickWhisper", "clickRaid", "msgWhisper", "msgRaid" }
